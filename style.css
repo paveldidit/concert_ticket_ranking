@@ -104,8 +104,12 @@ button { font: inherit; color: inherit; }
 /* ---------- Duell ---------- */
 .duel {
   height: 100dvh; display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
 }
+/* Tastenkürzel-Hinweis nur mit Maus/Trackpad, nicht auf dem Handy */
+.keys { display: none; margin: 0; padding: 0 var(--gutter) 10px; font: 11px/1.4 var(--mono); color: var(--muted); text-align: center; }
+.keys kbd { font: inherit; color: var(--paper); }
+@media (hover: hover) and (pointer: fine) { .keys { display: block; } }
 .arena { display: grid; grid-template-rows: 1fr 1fr; gap: 14px; padding: 12px var(--gutter) 6px; min-height: 0; }
 .say { min-height: 22px; padding: 0 var(--gutter); font: 12px/22px var(--mono); color: var(--muted); text-align: center;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -128,7 +132,7 @@ button { font: inherit; color: inherit; }
 .t-main {
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px; min-height: 0;
   background: var(--paper); border-radius: var(--radius) var(--radius) 0 0;
-  transition: transform .45s cubic-bezier(.55, 0, .8, .2) .1s, opacity .3s ease .25s;
+  transition: transform .22s cubic-bezier(.55, 0, .8, .2), opacity .16s ease .08s;
 }
 .t-motif {
   width: min(calc(100cqh - 46px - 24px), 46cqw); aspect-ratio: 1; align-self: start;
@@ -175,17 +179,17 @@ button { font: inherit; color: inherit; }
   transform: translate(-50%, -50%) rotate(-13deg) scale(1.9);
   font: 800 34px/1 var(--mono); letter-spacing: .16em; padding: 6px 14px 6px 18px;
   border: 4px double currentColor; border-radius: 6px; mix-blend-mode: multiply;
-  transition: opacity .16s ease-out, transform .2s cubic-bezier(.2, 1.4, .4, 1);
+  transition: opacity .1s ease-out, transform .14s cubic-bezier(.2, 1.4, .4, 1);
 }
 .stamp { color: var(--violet); }
 .out-mark { color: var(--red); }
 .ticket.stamped .stamp { opacity: .9; transform: translate(-50%, -50%) rotate(-13deg) scale(1); }
 .ticket.torn .t-main { transform: translate(calc(var(--dir, 1) * 115%), -18px) rotate(calc(var(--dir, 1) * 9deg)); opacity: 0; }
-.ticket.swiped { transition: transform .35s cubic-bezier(.55, 0, .8, .2), opacity .35s; transform: translateX(calc(var(--dir, 1) * 130%)) rotate(calc(var(--dir, 1) * 12deg)) !important; opacity: 0; }
+.ticket.swiped { transition: transform .2s cubic-bezier(.55, 0, .8, .2), opacity .2s; transform: translateX(calc(var(--dir, 1) * 130%)) rotate(calc(var(--dir, 1) * 12deg)) !important; opacity: 0; }
 .picking .ticket .out-mark { opacity: .35; transform: translate(-50%, -50%) rotate(-13deg) scale(1); }
 .ticket.ejected .out-mark { opacity: .95; transform: translate(-50%, -50%) rotate(-13deg) scale(1); }
-.ticket.ejected { transition: opacity .3s ease .25s; opacity: 0; }
-.fade-next .ticket { transition: opacity .18s; opacity: 0; }
+.ticket.ejected { transition: opacity .2s ease .06s; opacity: 0; }
+.fade-next .ticket { transition: opacity .1s; opacity: 0; }
 .noduel { display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); }
 
 /* ---------- Rangliste ---------- */

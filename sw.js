@@ -1,7 +1,7 @@
 /* Konzertticket – Offline. App-Dateien: erst Netz, dann Cache. Cover: Cache zuerst, gespeichert beim ersten Anzeigen. */
-const SHELL = 'kt-shell-v2';
+const SHELL = 'kt-shell-v3';
 const IMG = 'kt-img-v1';
-const FILES = ['./', 'index.html', 'style.css?v=2', 'core.js?v=2', 'app.js?v=2', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'style.css?v=3', 'core.js?v=3', 'app.js?v=3', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

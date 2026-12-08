@@ -26,6 +26,14 @@ Dann `http://localhost:8000` öffnen. In der Claude-Sandbox ist das Binden eines
 - Der Stand liegt in `localStorage` (`konzertticket.v1`), mit echten Daten rund 250 KB.
 - Cover werden beim ersten Anzeigen offline gespeichert, falls i.scdn.co CORS erlaubt (ungeprüft).
 
+## Tastenkürzel (Duel, Mac/Browser)
+
+- `↑` / `1`: oberes Ticket gewinnt, `↓` / `2`: unteres
+- `→`, Leertaste oder `s`: Später
+- `x`, dann `↑`/`↓` oder `1`/`2`: Ticket rauswerfen, `Esc` bricht ab
+- `u`, `z` oder Backspace: Rückgängig
+- Die Hinweiszeile erscheint nur mit Maus oder Trackpad, nicht auf dem Handy.
+
 ## Feinwerte (`core.js`, `CFG`)
 
 - Start: r 1500, rd 350, Volatilität 0,06, tau 0,5.

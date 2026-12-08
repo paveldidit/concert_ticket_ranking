@@ -216,6 +216,7 @@
           <button class="btn" type="button" data-act="skip" ${c ? '' : 'disabled'}>Later</button>
           <button class="btn btn-red" type="button" data-act="out" ${c ? '' : 'disabled'}>Out</button>
         </nav>
+        <p class="keys"><kbd>↑</kbd>/<kbd>↓</kbd> or <kbd>1</kbd>/<kbd>2</kbd> wins · <kbd>→</kbd>/<kbd>Space</kbd> later · <kbd>X</kbd> out · <kbd>U</kbd>/<kbd>Z</kbd> undo · <kbd>Esc</kbd> cancel</p>
       </main>`;
     lastSay = '';
     preloadPair(type, rk);
@@ -291,7 +292,7 @@
       lEl.classList.add('torn');
     }
     lastSay = 'Admitted: ' + item(type, res.winnerId).name;
-    await wait(720);
+    await wait(300);
     busy = false;
     renderDuel(type);
   }
@@ -305,7 +306,7 @@
     save();
     app.querySelector('.arena').classList.add('fade-next');
     lastSay = 'Later: this pair will come back.';
-    await wait(200);
+    await wait(120);
     busy = false;
     renderDuel(type);
   }
@@ -329,7 +330,7 @@
     el.classList.add('ejected');
     buzz([10, 40, 10]);
     lastSay = 'Out: ' + item(type, id).name + ' (restore under Data)';
-    await wait(600);
+    await wait(280);
     busy = false;
     renderDuel(type);
   }
@@ -370,10 +371,18 @@
     if (!duel || e.altKey || e.ctrlKey || e.metaKey) return;
     const type = duel.dataset.type;
     const t = app.querySelectorAll('.ticket');
-    if (e.key === '1' && t[0]) activate(type, t[0]);
-    else if (e.key === '2' && t[1]) activate(type, t[1]);
-    else if (e.key === 'Backspace' || e.key === 'z') doUndo(type);
-    else if (e.key === 's') doSkip(type);
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const onControl = e.target.closest && e.target.closest('button, a, input, select, textarea');
+    if (k === ' ' && onControl) return; // Leertaste auf fokussiertem Knopf bleibt dessen Klick
+    let hit = true;
+    if ((k === '1' || k === 'ArrowUp') && t[0]) activate(type, t[0]);
+    else if ((k === '2' || k === 'ArrowDown') && t[1]) activate(type, t[1]);
+    else if (k === 'Backspace' || k === 'z' || k === 'u') doUndo(type);
+    else if (k === 's' || k === 'ArrowRight' || k === ' ') doSkip(type);
+    else if (k === 'x') { const b = app.querySelector('[data-act=out]'); if (b && !b.disabled) toggleOut(b); }
+    else if (k === 'Escape' && outMode) toggleOut(app.querySelector('[data-act=out]'));
+    else hit = false;
+    if (hit) e.preventDefault(); // kein Scrollen durch Pfeile/Leertaste
   });
 
   /* ---------- Rangliste ---------- */
