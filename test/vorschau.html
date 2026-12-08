@@ -1,0 +1,1144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Concert Ticket preview</title><style>/* Konzertticket – Thermopapier auf Schwarz. Zielgerät: Pixel 9 (ca. 412 × 923 CSS-Pixel). */
+:root {
+  --bg: #0b0b0c;
+  --bg-2: #161618;
+  --line: #2a2a2e;
+  --text: #ecebe6;
+  --muted: #8d8c88;
+  --paper: #f3f2ed;
+  --paper-2: #e7e5de;
+  --ink: #18181a;
+  --red: #d42a33;
+  --blue: #2350c4;
+  --violet: #6a35d8;
+  --mono: ui-monospace, "Roboto Mono", "Droid Sans Mono", "SFMono-Regular", Menlo, monospace;
+  --display: "sans-serif-condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --gutter: 16px;
+  --radius: 10px;
+  --notch: 9px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.4 system-ui, "Roboto", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.mono { font-family: var(--mono); letter-spacing: .02em; }
+.app { min-height: 100dvh; max-width: 560px; margin: 0 auto; }
+
+/* ---------- Bedienelemente ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 18px; border-radius: 8px;
+  border: 1.5px solid var(--line); background: var(--bg-2); color: var(--text);
+  font-family: var(--mono); font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
+  text-decoration: none; cursor: pointer;
+}
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+.btn-primary { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.btn-red { border-color: var(--red); color: #ff8d93; }
+.btn input[type=file] { display: none; }
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+
+.topbar {
+  display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) 8px 6px;
+}
+.icon-btn {
+  width: 48px; height: 48px; display: grid; place-items: center;
+  font-size: 26px; text-decoration: none; color: var(--text); border-radius: 50%;
+}
+.topbar h1, .topbar .tb-title { margin: 0; font: 700 20px/1.1 var(--display); letter-spacing: .01em; }
+.tb-title small { display: block; font: 12px/1.3 var(--mono); color: var(--muted); letter-spacing: .04em; margin-top: 2px; }
+.text-btn {
+  min-height: 48px; display: inline-flex; align-items: center; padding: 0 12px;
+  font: 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; color: var(--text);
+}
+
+.meter { height: 3px; background: var(--line); margin: 0 var(--gutter); border-radius: 2px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--paper); transition: width .4s; }
+
+/* ---------- Start ---------- */
+.start { padding: max(18px, env(safe-area-inset-top)) var(--gutter) 32px; }
+.brand-kicker { font: 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.brand h1 { margin: 4px 0 2px; font: 800 44px/0.95 var(--display); letter-spacing: -.01em; text-transform: uppercase; }
+.brand-meta { font: 12px var(--mono); color: var(--muted); }
+.types { display: grid; gap: 14px; margin-top: 22px; }
+
+.mini {
+  display: grid; grid-template-columns: 1fr 112px; background: var(--paper); color: var(--ink);
+  border-radius: var(--radius); position: relative;
+}
+.mini-main { padding: 14px 14px 12px; min-width: 0; }
+.mini-kind { font: 800 28px/1 var(--display); text-transform: uppercase; }
+.mini-line { font: 12px/1.45 var(--mono); color: #55544f; margin-top: 6px; }
+.mini-line b { color: var(--blue); font-weight: 700; }
+.mini .bar { height: 4px; background: var(--paper-2); margin-top: 10px; border-radius: 2px; overflow: hidden; }
+.mini .bar i { display: block; height: 100%; background: var(--blue); }
+.mini-stub {
+  border-left: 2px dashed #b9b6ad; display: grid; align-content: center; gap: 8px; padding: 10px;
+}
+.mini-stub .btn { min-height: 44px; padding: 0 8px; font-size: 12px; border-radius: 6px; }
+.mini-stub .btn-go { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.mini-stub .btn-list { background: transparent; color: var(--ink); border-color: #b9b6ad; }
+.notched::before, .notched::after {
+  content: ""; position: absolute; width: calc(var(--notch) * 2); height: calc(var(--notch) * 2);
+  border-radius: 50%; background: var(--bg);
+}
+.mini.notched::before { left: calc(100% - 112px - var(--notch) - 1px); top: calc(var(--notch) * -1); }
+.mini.notched::after { left: calc(100% - 112px - var(--notch) - 1px); bottom: calc(var(--notch) * -1); }
+
+.footer-nav { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; }
+.empty { margin-top: 28px; padding: 18px; border: 1.5px dashed var(--line); border-radius: var(--radius); }
+.empty p { margin: 0 0 14px; color: var(--muted); }
+.empty code { font-family: var(--mono); color: var(--text); }
+
+/* ---------- Duell ---------- */
+.duel {
+  height: 100dvh; display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+}
+.arena { display: grid; grid-template-rows: 1fr 1fr; gap: 14px; padding: 12px var(--gutter) 6px; min-height: 0; }
+.say { min-height: 22px; padding: 0 var(--gutter); font: 12px/22px var(--mono); color: var(--muted); text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.actions {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  padding: 4px var(--gutter) max(12px, env(safe-area-inset-bottom));
+}
+.actions .btn { min-height: 52px; }
+.actions .btn.on { border-color: var(--red); color: #fff; background: var(--red); }
+
+.ticket {
+  position: relative; display: grid; grid-template-rows: minmax(0, 1fr) 0 46px;
+  min-height: 0; width: 100%; padding: 0; border: 0; text-align: left; cursor: pointer;
+  background: var(--paper); color: var(--ink); border-radius: var(--radius);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  container-type: size;
+  transition: transform .25s ease;
+}
+.ticket.dragging { transition: none; }
+.t-main {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px; min-height: 0;
+  background: var(--paper); border-radius: var(--radius) var(--radius) 0 0;
+  transition: transform .45s cubic-bezier(.55, 0, .8, .2) .1s, opacity .3s ease .25s;
+}
+.t-motif {
+  width: min(calc(100cqh - 46px - 24px), 46cqw); aspect-ratio: 1; align-self: start;
+  background: var(--paper-2); overflow: hidden; border-radius: 3px; position: relative;
+}
+.t-motif img { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.04) saturate(.92); }
+.motif-text {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 10px;
+  background: repeating-linear-gradient(-45deg, var(--paper-2) 0 6px, #dedcd4 6px 12px);
+  font: 800 22px/1 var(--display); text-transform: uppercase; color: var(--red); text-align: center;
+  overflow-wrap: anywhere; overflow: hidden;
+}
+.s-thumb .motif-text { font-size: 16px; padding: 2px; }
+.t-info { display: flex; flex-direction: column; gap: 5px; min-width: 0; overflow: hidden; }
+.t-kicker { font: 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+.t-title {
+  font: 800 23px/1.05 var(--display); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+}
+.t-title.long { font-size: 19px; }
+.t-title.xlong { font-size: 16px; -webkit-line-clamp: 5; }
+.t-sub { font: 12px/1.35 var(--mono); color: #3c3b37; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.t-meta { margin-top: auto; font: 11px var(--mono); letter-spacing: .06em; color: var(--blue); text-transform: uppercase; }
+
+.t-perf { position: relative; border-top: 2px dashed #b9b6ad; margin: 0 12px; }
+.t-perf::before, .t-perf::after {
+  content: ""; position: absolute; top: calc(var(--notch) * -1 - 1px); width: calc(var(--notch) * 2); height: calc(var(--notch) * 2);
+  border-radius: 50%; background: var(--bg);
+}
+.t-perf::before { left: calc(-12px - var(--notch)); }
+.t-perf::after { right: calc(-12px - var(--notch)); }
+.t-stub {
+  display: flex; align-items: center; gap: 10px; padding: 0 14px;
+  font: 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #55544f;
+  background: var(--paper); border-radius: 0 0 var(--radius) var(--radius);
+}
+.t-stub b { font-size: 20px; color: var(--ink); letter-spacing: .04em; }
+.t-stub .t-ser { margin-left: auto; color: var(--blue); }
+.t-stub .t-state { color: var(--red); }
+.t-stub .t-state.sure { color: var(--violet); }
+
+.stamp, .out-mark {
+  position: absolute; left: 50%; top: 42%; pointer-events: none; opacity: 0;
+  transform: translate(-50%, -50%) rotate(-13deg) scale(1.9);
+  font: 800 34px/1 var(--mono); letter-spacing: .16em; padding: 6px 14px 6px 18px;
+  border: 4px double currentColor; border-radius: 6px; mix-blend-mode: multiply;
+  transition: opacity .16s ease-out, transform .2s cubic-bezier(.2, 1.4, .4, 1);
+}
+.stamp { color: var(--violet); }
+.out-mark { color: var(--red); }
+.ticket.stamped .stamp { opacity: .9; transform: translate(-50%, -50%) rotate(-13deg) scale(1); }
+.ticket.torn .t-main { transform: translate(calc(var(--dir, 1) * 115%), -18px) rotate(calc(var(--dir, 1) * 9deg)); opacity: 0; }
+.ticket.swiped { transition: transform .35s cubic-bezier(.55, 0, .8, .2), opacity .35s; transform: translateX(calc(var(--dir, 1) * 130%)) rotate(calc(var(--dir, 1) * 12deg)) !important; opacity: 0; }
+.picking .ticket .out-mark { opacity: .35; transform: translate(-50%, -50%) rotate(-13deg) scale(1); }
+.ticket.ejected .out-mark { opacity: .95; transform: translate(-50%, -50%) rotate(-13deg) scale(1); }
+.ticket.ejected { transition: opacity .3s ease .25s; opacity: 0; }
+.fade-next .ticket { transition: opacity .18s; opacity: 0; }
+.noduel { display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); }
+
+/* ---------- Rangliste ---------- */
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px var(--gutter) 8px; }
+.tabs a {
+  min-height: 44px; display: grid; place-items: center; text-decoration: none; border-radius: 8px;
+  font: 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border: 1.5px solid var(--line);
+}
+.tabs a[aria-current="page"] { color: var(--ink); background: var(--paper); border-color: var(--paper); }
+.summary { padding: 4px var(--gutter) 12px; font: 12px/1.5 var(--mono); color: var(--muted); }
+.summary b { color: var(--text); font-weight: 700; }
+.stubs { list-style: none; margin: 0; padding: 0 var(--gutter) 40px; display: grid; gap: 8px; }
+.stub {
+  display: grid; grid-template-columns: 52px 44px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  min-height: 60px; padding: 8px 10px 8px 0; border-radius: 6px; background: var(--paper); color: var(--ink); position: relative;
+}
+.s-no { font: 700 18px var(--mono); text-align: right; padding-right: 8px; border-right: 2px dashed #b9b6ad; align-self: stretch; display: grid; align-items: center; }
+.s-thumb { width: 44px; height: 44px; border-radius: 3px; overflow: hidden; background: var(--paper-2); position: relative; }
+.s-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.s-text { min-width: 0; }
+.s-text b { display: block; font: 700 16px/1.15 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-text small { display: block; font: 11px var(--mono); color: #55544f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-mark { font: 10px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; text-align: center; padding: 3px 5px; border-radius: 3px; }
+.stub.is-sure .s-mark { color: var(--violet); border: 2px solid var(--violet); transform: rotate(-6deg); }
+.stub.is-open { background: transparent; color: var(--text); border: 1.5px dashed #57565a; }
+.stub.is-open .s-no { border-right-color: #57565a; }
+.stub.is-open .s-text small { color: var(--muted); }
+.stub.is-open .s-mark { color: var(--muted); }
+
+/* ---------- Daten ---------- */
+.data { padding-bottom: 40px; }
+.panel { margin: 10px var(--gutter) 16px; padding: 16px; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+.panel h2 { margin: 0 0 6px; font: 800 20px/1.1 var(--display); text-transform: uppercase; }
+.panel p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.panel .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font: 12px/1.5 var(--mono); margin: 0 0 12px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+.outlist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.outlist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; }
+.outlist li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.outlist .btn { min-height: 40px; font-size: 12px; padding: 0 12px; }
+.flags { font: 12px/1.5 var(--mono); margin: 0; padding-left: 18px; }
+h3.sub { font: 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; }
+
+/* ---------- Hinweise ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
+  max-width: calc(100% - 32px); width: max-content; padding: 10px 14px; border-radius: 8px;
+  background: var(--paper); color: var(--ink); font: 13px/1.35 var(--mono);
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 10;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.error { background: var(--red); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+}
+.motif-text.small { font-size: 15px; line-height: 1.05; }
+.s-thumb .motif-text.small { font-size: 9px; }
+</style></head><body><div id="app" class="app"></div><div id="toast" class="toast" role="status" aria-live="polite"></div><script>try{localStorage.getItem('x')}catch(e){const m={};Object.defineProperty(window,'localStorage',{value:{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear:()=>{for(const k in m)delete m[k]}}})}
+(function(){const mk=(n,p,t)=>Array.from({length:n},(_,i)=>({id:p+'X'+i+'abcdef',name:i==1?'Symphony No. 9 in D Minor, Op. 125 "Choral": IV. Presto – Allegro assai (Remastered 2019 Version)':i==2?'Ab':(t+' Number '+i),artist:'Artist '+(i%7),album:t==='Track'?'Album '+(i%5):undefined,plays:300-i,image:null,thumb:null,added:'2026-12-08'}));
+window.__demo={version:1,generated_at:'2026-12-08T08:16:21+0100',data_from:'2019-12-16',data_until:'2026-12-07',top_n:256,tracks:mk(40,'t','Track'),albums:mk(40,'a','Album'),artists:mk(40,'r','Artist'),merges:[],flags:[{type:'artists',name:'Artist 3',id:'x',merge_into:'y'}]};})();</script><script>/* Konzertticket – Kernlogik ohne Oberfläche (Glicko-2, Paarwahl, Import, Merges, Rückgängig).
+   Läuft im Browser (window.KT) und in Node (module.exports) für Tests. */
+(function (root) {
+  'use strict';
+
+  const TYPES = ['tracks', 'albums', 'artists'];
+  const LABELS = { tracks: 'Tracks', albums: 'Albums', artists: 'Artists' };
+  const SINGULAR = { tracks: 'Track', albums: 'Album', artists: 'Artist' };
+
+  // Feinwerte. rd = Unsicherheit (Glicko-Skala). Ein Eintrag gilt als „entwertet“ (sicher), sobald rd <= rdSure.
+  const CFG = {
+    r0: 1500, rd0: 350, vol0: 0.06, tau: 0.5,
+    rdMin: 40, rdSure: 100,
+    skipCooldown: 25,   // übersprungenes Paar kommt frühestens nach so vielen Duellen wieder
+    recentLen: 40,      // so viele zuletzt gezeigte Paare werden nicht sofort wiederholt
+    historyMax: 500,    // Schritte für Rückgängig
+  };
+  const SCALE = 173.7178;
+
+  /* ---------- Glicko-2 für ein einzelnes Duell ---------- */
+  function gfn(phi) { return 1 / Math.sqrt(1 + 3 * phi * phi / (Math.PI * Math.PI)); }
+
+  function glicko(p, o, s) {
+    const mu = (p.r - 1500) / SCALE, phi = p.rd / SCALE;
+    const muj = (o.r - 1500) / SCALE, phij = o.rd / SCALE;
+    const g = gfn(phij);
+    const e = 1 / (1 + Math.exp(-g * (mu - muj)));
+    const v = 1 / (g * g * e * (1 - e));
+    const delta = v * g * (s - e);
+    const a = Math.log(p.vol * p.vol), tau = CFG.tau;
+    const f = x => {
+      const ex = Math.exp(x), d = phi * phi + v + ex;
+      return ex * (delta * delta - phi * phi - v - ex) / (2 * d * d) - (x - a) / (tau * tau);
+    };
+    let A = a, B;
+    if (delta * delta > phi * phi + v) B = Math.log(delta * delta - phi * phi - v);
+    else { let k = 1; while (f(a - k * tau) < 0 && k < 100) k++; B = a - k * tau; }
+    let fA = f(A), fB = f(B), it = 0;
+    while (Math.abs(B - A) > 1e-6 && it++ < 100) {
+      const C = A + (A - B) * fA / (fB - fA), fC = f(C);
+      if (fC * fB <= 0) { A = B; fA = fB; } else fA /= 2;
+      B = C; fB = fC;
+    }
+    const vol = Math.exp(A / 2);
+    const phiStar = Math.sqrt(phi * phi + vol * vol);
+    const phiNew = 1 / Math.sqrt(1 / (phiStar * phiStar) + 1 / v);
+    const muNew = mu + phiNew * phiNew * g * (s - e);
+    return {
+      r: 1500 + SCALE * muNew,
+      rd: Math.max(CFG.rdMin, Math.min(CFG.rd0, SCALE * phiNew)),
+      vol,
+    };
+  }
+
+  /* ---------- Grundbausteine ---------- */
+  const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
+  const freshPlayer = () => ({ r: CFG.r0, rd: CFG.rd0, vol: CFG.vol0, n: 0, w: 0, l: 0 });
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const certainty = p => clamp01((CFG.rd0 - p.rd) / (CFG.rd0 - CFG.rdSure));
+  const isSure = p => p.rd <= CFG.rdSure;
+
+  function emptyState() {
+    return { schema: 1, data: { tracks: {}, albums: {}, artists: {} }, meta: null, merges: [], flags: [], rankings: {} };
+  }
+
+  function migrate(s) {
+    if (!s || typeof s !== 'object' || s.schema !== 1) throw new Error('Unknown storage format');
+    for (const t of TYPES) { s.data[t] = s.data[t] || {}; }
+    s.rankings = s.rankings || {}; s.flags = s.flags || []; s.merges = s.merges || [];
+    return s;
+  }
+
+  function newRanking(state, type) {
+    const now = Date.now();
+    const rk = { type, created: now, updated: now, players: {}, out: {}, history: [], skipped: {}, recent: [], duels: 0, current: null };
+    for (const id of Object.keys(state.data[type])) rk.players[id] = freshPlayer();
+    state.rankings[type] = rk;
+    return rk;
+  }
+
+  function sortedIds(state, type) {
+    const rk = state.rankings[type], D = state.data[type];
+    const ids = rk ? Object.keys(rk.players) : Object.keys(D);
+    const P = rk ? rk.players : {};
+    return ids.sort((a, b) =>
+      ((P[b] ? P[b].r : 0) - (P[a] ? P[a].r : 0)) ||
+      (((D[b] && D[b].plays) || 0) - ((D[a] && D[a].plays) || 0)) ||
+      String((D[a] && D[a].name) || a).localeCompare(String((D[b] && D[b].name) || b)));
+  }
+
+  function rankingCertainty(rk) {
+    const ps = Object.values(rk.players);
+    if (!ps.length) return 0;
+    return ps.reduce((s, p) => s + certainty(p), 0) / ps.length;
+  }
+
+  /* ---------- Paarwahl ---------- */
+  function weightedPick(ids, weight, rand) {
+    let total = 0; const w = new Array(ids.length);
+    for (let i = 0; i < ids.length; i++) { w[i] = weight(ids[i]); total += w[i]; }
+    if (!(total > 0)) return null;
+    let x = rand() * total;
+    for (let i = 0; i < ids.length; i++) { x -= w[i]; if (x <= 0 && w[i] > 0) return ids[i]; }
+    for (let i = ids.length - 1; i >= 0; i--) if (w[i] > 0) return ids[i];
+    return null;
+  }
+
+  // Bevorzugt unsichere Einträge (A) gegen nahe, ebenfalls unsichere Gegner (B).
+  // relaxed: 0 normal, 1 kürzlich gezeigte Paare erlaubt, 2 übersprungene Paare erlaubt.
+  function pickPair(rk, rand) {
+    rand = rand || Math.random;
+    const ids = Object.keys(rk.players);
+    if (ids.length < 2) return null;
+    const P = rk.players, recent = new Set(rk.recent);
+    const skippedNow = k => rk.skipped[k] != null && rk.duels - rk.skipped[k] < CFG.skipCooldown;
+    const passes = [k => !recent.has(k) && !skippedNow(k), k => !skippedNow(k), () => true];
+    for (let level = 0; level < passes.length; level++) {
+      const ok = passes[level];
+      for (let attempt = 0; attempt < 16; attempt++) {
+        const a = weightedPick(ids, id => P[id].rd * P[id].rd, rand);
+        const pa = P[a];
+        const b = weightedPick(ids, id => {
+          if (id === a || !ok(pairKey(a, id))) return 0;
+          const pb = P[id], d = pa.r - pb.r, s2 = pa.rd * pa.rd + pb.rd * pb.rd + 2500;
+          return Math.max(1e-12, Math.exp(-d * d / (2 * s2)) * (pb.rd / CFG.rd0 + 0.15));
+        }, rand);
+        if (b) return rand() < 0.5 ? { a, b, relaxed: level } : { a: b, b: a, relaxed: level };
+      }
+    }
+    return null;
+  }
+
+  function currentValid(rk) {
+    const c = rk.current;
+    return !!(c && c.a !== c.b && rk.players[c.a] && rk.players[c.b]);
+  }
+
+  function ensureCurrent(rk, rand) {
+    if (!currentValid(rk)) rk.current = pickPair(rk, rand);
+    return rk.current;
+  }
+
+  /* ---------- Aktionen ---------- */
+  function pushRecent(rk, key) {
+    rk.recent.push(key);
+    if (rk.recent.length > CFG.recentLen) rk.recent.splice(0, rk.recent.length - CFG.recentLen);
+  }
+  function popRecent(rk, key) {
+    const i = rk.recent.lastIndexOf(key);
+    if (i >= 0) rk.recent.splice(i, 1);
+  }
+  function pushHistory(rk, h) {
+    rk.history.push(h);
+    if (rk.history.length > CFG.historyMax) rk.history.splice(0, rk.history.length - CFG.historyMax);
+    rk.updated = Date.now();
+  }
+  const pairOf = c => (c ? { a: c.a, b: c.b } : null);
+
+  function decide(rk, winnerId) {
+    const c = rk.current;
+    if (!currentValid(rk) || (winnerId !== c.a && winnerId !== c.b)) return null;
+    const loserId = winnerId === c.a ? c.b : c.a;
+    const W = rk.players[winnerId], L = rk.players[loserId];
+    pushHistory(rk, { k: 'duel', pair: pairOf(c), w: winnerId, l: loserId, before: { w: { ...W }, l: { ...L } } });
+    const nW = glicko(W, L, 1), nL = glicko(L, W, 0);
+    rk.players[winnerId] = { ...W, ...nW, n: W.n + 1, w: W.w + 1 };
+    rk.players[loserId] = { ...L, ...nL, n: L.n + 1, l: L.l + 1 };
+    rk.duels++;
+    pushRecent(rk, pairKey(winnerId, loserId));
+    rk.current = null;
+    return { winnerId, loserId };
+  }
+
+  function skip(rk) {
+    const c = rk.current;
+    if (!currentValid(rk)) return null;
+    const key = pairKey(c.a, c.b);
+    pushHistory(rk, { k: 'skip', pair: pairOf(c), key, prev: rk.skipped[key] == null ? null : rk.skipped[key] });
+    rk.skipped[key] = rk.duels;
+    pushRecent(rk, key);
+    rk.current = null;
+    return key;
+  }
+
+  function throwOut(rk, id) {
+    if (!rk.players[id]) return null;
+    pushHistory(rk, { k: 'out', pair: pairOf(rk.current), id });
+    rk.out[id] = { ...rk.players[id], at: Date.now() };
+    delete rk.players[id];
+    if (rk.current && (rk.current.a === id || rk.current.b === id)) rk.current = null;
+    return id;
+  }
+
+  function restore(rk, id) {
+    const o = rk.out[id];
+    if (!o) return null;
+    pushHistory(rk, { k: 'restore', pair: pairOf(rk.current), id, at: o.at });
+    const { at, ...p } = o;
+    rk.players[id] = p;
+    delete rk.out[id];
+    return id;
+  }
+
+  function undo(rk) {
+    const h = rk.history.pop();
+    if (!h) return null;
+    if (h.k === 'duel') {
+      if (rk.players[h.w]) rk.players[h.w] = h.before.w;
+      if (rk.players[h.l]) rk.players[h.l] = h.before.l;
+      rk.duels = Math.max(0, rk.duels - 1);
+      popRecent(rk, pairKey(h.w, h.l));
+    } else if (h.k === 'skip') {
+      if (h.prev == null) delete rk.skipped[h.key]; else rk.skipped[h.key] = h.prev;
+      popRecent(rk, h.key);
+    } else if (h.k === 'out') {
+      if (rk.out[h.id]) { const { at, ...p } = rk.out[h.id]; rk.players[h.id] = p; delete rk.out[h.id]; }
+    } else if (h.k === 'restore') {
+      if (rk.players[h.id]) { rk.out[h.id] = { ...rk.players[h.id], at: h.at }; delete rk.players[h.id]; }
+    }
+    rk.current = h.pair;
+    if (!currentValid(rk)) rk.current = null;
+    rk.updated = Date.now();
+    return h;
+  }
+
+  /* ---------- Merges (Duplikate aus R) ---------- */
+  function renameId(rk, from, to) {
+    if (from === to) return false;
+    let changed = false;
+    if (rk.players[from]) {
+      const p = rk.players[from];
+      delete rk.players[from];
+      changed = true;
+      if (rk.players[to]) { if (p.rd < rk.players[to].rd) rk.players[to] = p; } // sicherere Wertung behalten
+      else if (!rk.out[to]) rk.players[to] = p;                                   // Ziel rausgeworfen: bleibt raus
+    }
+    if (rk.out[from]) {
+      const o = rk.out[from];
+      delete rk.out[from];
+      changed = true;
+      if (!rk.players[to] && !rk.out[to]) rk.out[to] = o;
+    }
+    const m = x => (x === from ? to : x);
+    for (const h of rk.history) {
+      if (h.pair) { h.pair.a = m(h.pair.a); h.pair.b = m(h.pair.b); }
+      if (h.w) h.w = m(h.w);
+      if (h.l) h.l = m(h.l);
+      if (h.id) h.id = m(h.id);
+      if (h.key) { const [x, y] = h.key.split('|'); h.key = pairKey(m(x), m(y)); }
+    }
+    const sk = {};
+    for (const [k, v] of Object.entries(rk.skipped)) {
+      const [x, y] = k.split('|');
+      const nk = pairKey(m(x), m(y));
+      sk[nk] = sk[nk] == null ? v : Math.max(sk[nk], v);
+    }
+    rk.skipped = sk;
+    rk.recent = rk.recent.map(k => { const [x, y] = k.split('|'); return pairKey(m(x), m(y)); });
+    if (rk.current) { rk.current.a = m(rk.current.a); rk.current.b = m(rk.current.b); if (!currentValid(rk)) rk.current = null; }
+    return changed;
+  }
+
+  function addNew(rk, dataOfType) {
+    let n = 0;
+    for (const id of Object.keys(dataOfType)) {
+      if (!rk.players[id] && !rk.out[id]) { rk.players[id] = freshPlayer(); n++; }
+    }
+    return n;
+  }
+
+  /* ---------- Import ---------- */
+  function isStateFile(x) { return !!(x && x.app === 'konzertticket' && x.kind === 'state'); }
+
+  function validateExport(x) {
+    if (!x || typeof x !== 'object') throw new Error('The file does not contain a JSON object.');
+    for (const t of TYPES) {
+      if (!Array.isArray(x[t])) throw new Error('Field "' + t + '" is missing. Is this ranking_export.json?');
+      for (const it of x[t]) if (!it || !it.id || it.name == null) throw new Error('Entry without id or name in "' + t + '".');
+    }
+  }
+
+  function importExport(state, x) {
+    validateExport(x);
+    const rep = { newItems: {}, added: {}, merged: 0 };
+    for (const t of TYPES) {
+      rep.newItems[t] = 0;
+      for (const it of x[t]) {
+        if (!state.data[t][it.id]) rep.newItems[t]++;
+        state.data[t][it.id] = {
+          id: String(it.id), name: String(it.name),
+          artist: it.artist == null ? null : String(it.artist),
+          album: it.album == null ? null : String(it.album),
+          plays: Number(it.plays) || 0,
+          image: it.image || null, thumb: it.thumb || null, added: it.added || null,
+        };
+      }
+    }
+    const merges = Array.isArray(x.merges) ? x.merges.filter(m => m && TYPES.includes(m.type) && m.id && m.merge_into && m.id !== m.merge_into) : [];
+    for (const mg of merges) {
+      delete state.data[mg.type][mg.id];
+      const rk = state.rankings[mg.type];
+      if (rk && renameId(rk, mg.id, mg.merge_into)) rep.merged++;
+    }
+    for (const t of TYPES) {
+      const rk = state.rankings[t];
+      rep.added[t] = rk ? addNew(rk, state.data[t]) : 0;
+    }
+    state.merges = merges;
+    state.flags = Array.isArray(x.flags) ? x.flags : [];
+    state.meta = {
+      generated_at: x.generated_at || null, data_from: x.data_from || null, data_until: x.data_until || null,
+      top_n: x.top_n || null, imported_at: new Date().toISOString(),
+    };
+    return rep;
+  }
+
+  function exportState(state) {
+    return { app: 'konzertticket', kind: 'state', version: 1, exported_at: new Date().toISOString(), state };
+  }
+
+  function importState(x) {
+    if (!isStateFile(x)) throw new Error('Not a Concert Ticket backup.');
+    return migrate(JSON.parse(JSON.stringify(x.state)));
+  }
+
+  const KT = {
+    TYPES, LABELS, SINGULAR, CFG,
+    glicko, pairKey, certainty, isSure, emptyState, migrate, newRanking, sortedIds, rankingCertainty,
+    pickPair, ensureCurrent, currentValid, decide, skip, throwOut, restore, undo,
+    renameId, addNew, isStateFile, importExport, exportState, importState,
+  };
+  root.KT = KT;
+  if (typeof module !== 'undefined' && module.exports) module.exports = KT;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>/* Konzertticket – Oberfläche. Speichert den gesamten Stand in localStorage. */
+(function () {
+  'use strict';
+  const K = window.KT;
+  const STORE = 'konzertticket.v1';
+  const app = document.getElementById('app');
+  const toastEl = document.getElementById('toast');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let storageBroken = false;
+  let state = load();
+  let busy = false;
+  let outMode = false;
+  let lastSay = '';
+
+  /* ---------- Speicher ---------- */
+  function load() {
+    let raw = null;
+    try { raw = localStorage.getItem(STORE); } catch (e) { storageBroken = true; return K.emptyState(); }
+    if (!raw) return K.emptyState();
+    try { return K.migrate(JSON.parse(raw)); }
+    catch (e) {
+      storageBroken = true;
+      try { localStorage.setItem(STORE + '.defekt', raw); } catch (_) { /* egal */ }
+      return K.emptyState();
+    }
+  }
+  function save() {
+    if (storageBroken) { toast('Saved state was unreadable. Import a backup under Data.', true); return false; }
+    try { localStorage.setItem(STORE, JSON.stringify(state)); return true; }
+    catch (e) { toast('Storage full: the last step was not saved. Export a backup under Data.', true); return false; }
+  }
+
+  /* ---------- Hilfen ---------- */
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad3 = n => String(n).padStart(3, '0');
+  const pct = x => Math.round(x * 100);
+  const wait = ms => new Promise(r => setTimeout(r, reduced.matches ? Math.min(ms, 120) : ms));
+  const hasData = () => K.TYPES.some(t => Object.keys(state.data[t]).length > 0);
+  const item = (type, id) => state.data[type][id] || { id, name: '(unknown)', plays: 0 };
+  const fmtDate = s => { if (!s) return '–'; const d = new Date(s); return isNaN(d) ? String(s) : d.toLocaleDateString('en-GB'); };
+  const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) { /* nicht verfügbar */ } };
+
+  function subline(type, it) {
+    if (type === 'tracks') return [it.artist, it.album].filter(Boolean).join(' — ');
+    if (type === 'albums') return it.artist || '';
+    return '';
+  }
+  function motif(it, size) {
+    const url = size === 'thumb' ? (it.thumb || it.image) : (it.image || it.thumb);
+    // Vorschaubild: nur Initialen, sonst der ganze Name als Schriftmotiv
+    const label = size === 'thumb'
+      ? String(it.name).split(/\s+/).filter(w => /\w/.test(w)).slice(0, 2).map(w => w.replace(/^\W+/, '')[0] || '').join('').toUpperCase()
+      : String(it.name);
+    const txt = `<span class="motif-text${label.length > 24 ? ' small' : ''}">${esc(label)}</span>`;
+    if (!url) return txt;
+    return `<img src="${esc(url)}" alt="" decoding="async" loading="${size === 'thumb' ? 'lazy' : 'eager'}" referrerpolicy="no-referrer" data-name="${esc(label)}">`;
+  }
+  // Bild lädt nicht → reines Schriftmotiv
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (img && img.tagName === 'IMG' && img.dataset.name != null) {
+      const span = document.createElement('span');
+      span.className = 'motif-text' + (img.dataset.name.length > 24 ? ' small' : '');
+      span.textContent = img.dataset.name;
+      img.replaceWith(span);
+    }
+  }, true);
+
+  let toastTimer = 0;
+  function toast(msg, isError) {
+    toastEl.textContent = msg;
+    toastEl.className = 'toast show' + (isError ? ' error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.className = 'toast'; }, isError ? 6000 : 3200);
+  }
+
+  function rankMap(type) {
+    const m = {};
+    K.sortedIds(state, type).forEach((id, i) => { m[id] = i + 1; });
+    return m;
+  }
+
+  /* ---------- Router ---------- */
+  function route() {
+    outMode = false;
+    const [screen, type] = location.hash.replace(/^#\/?/, '').split('/');
+    const okType = K.TYPES.includes(type);
+    window.scrollTo(0, 0);
+    if (screen === 'daten') return renderData();
+    if (!hasData()) return renderStart();
+    if (screen === 'duell' && okType) return renderDuel(type);
+    if (screen === 'liste') return renderList(okType ? type : 'tracks');
+    return renderStart();
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------- Start ---------- */
+  function renderStart() {
+    document.title = 'Concert Ticket';
+    let body;
+    if (!hasData()) {
+      body = `
+        <div class="empty">
+          <p>No data yet. Import <code>ranking_export.json</code> from R (folder <code>data_out</code>).</p>
+          <label class="btn btn-primary">Import file<input type="file" accept="application/json,.json" data-import></label>
+        </div>`;
+    } else {
+      body = `<section class="types">${K.TYPES.map(miniTicket).join('')}</section>
+        <nav class="footer-nav"><a class="btn" href="#daten">Data</a></nav>`;
+    }
+    const total = K.TYPES.reduce((s, t) => s + Object.keys(state.data[t]).length, 0);
+    app.innerHTML = `
+      <main class="start">
+        <header class="brand">
+          <div class="brand-kicker">Personal ranking</div>
+          <h1>Concert Ticket</h1>
+          <div class="brand-meta">${hasData() ? `Export of ${esc(fmtDate(state.meta && state.meta.generated_at))} · ${total} entries` : 'Your Spotify history, head to head'}</div>
+        </header>
+        ${body}
+      </main>`;
+  }
+
+  function miniTicket(type) {
+    const rk = state.rankings[type];
+    const n = Object.keys(state.data[type]).length;
+    let lines, go;
+    if (!rk) {
+      lines = `<div class="mini-line">${n} entries · not started</div>`;
+      go = 'Start';
+    } else {
+      const c = K.rankingCertainty(rk);
+      const sure = Object.values(rk.players).filter(K.isSure).length;
+      const outN = Object.keys(rk.out).length;
+      lines = `<div class="mini-line"><b>${rk.duels}</b> duels · <b>${pct(c)} %</b> certain<br>${sure} of ${Object.keys(rk.players).length} punched${outN ? ` · ${outN} out` : ''}</div>
+        <div class="bar"><i style="width:${pct(c)}%"></i></div>`;
+      go = 'Continue';
+    }
+    return `
+      <article class="mini notched">
+        <div class="mini-main">
+          <div class="mini-kind">${K.LABELS[type]}</div>
+          ${lines}
+        </div>
+        <div class="mini-stub">
+          <a class="btn btn-go" href="#duell/${type}">${go}</a>
+          <a class="btn btn-list" href="#liste/${type}">Ranking</a>
+        </div>
+      </article>`;
+  }
+
+  /* ---------- Duell ---------- */
+  function getRanking(type) {
+    return state.rankings[type] || K.newRanking(state, type);
+  }
+
+  function ticketHTML(type, rk, id, side, ranks) {
+    const it = item(type, id), p = rk.players[id];
+    const sub = subline(type, it);
+    const len = String(it.name).length;
+    const cls = len > 70 ? 'xlong' : len > 38 ? 'long' : '';
+    const sure = K.isSure(p);
+    return `
+      <button class="ticket" type="button" data-side="${side}" data-id="${esc(id)}" aria-label="${esc(it.name)} wins">
+        <span class="t-main">
+          <span class="t-motif">${motif(it, 'image')}</span>
+          <span class="t-info">
+            <span class="t-kicker">Admit one · ${K.SINGULAR[type]}</span>
+            <span class="t-title ${cls}">${esc(it.name)}</span>
+            ${sub ? `<span class="t-sub">${esc(sub)}</span>` : ''}
+            <span class="t-meta">${it.plays} plays · ${p.n} duels</span>
+          </span>
+        </span>
+        <span class="t-perf" aria-hidden="true"></span>
+        <span class="t-stub"><span>No.</span><b>${pad3(ranks[id] || 0)}</b><span class="t-state ${sure ? 'sure' : ''}">${sure ? 'punched' : 'open'}</span><span class="t-ser">${esc(String(id).slice(-6).toUpperCase())}</span></span>
+        <span class="stamp" aria-hidden="true">ADMIT</span>
+        <span class="out-mark" aria-hidden="true">OUT</span>
+      </button>`;
+  }
+
+  function preloadPair(type, rk) {
+    const c = rk.current;
+    if (!c) return;
+    for (const id of [c.a, c.b]) {
+      const it = item(type, id);
+      if (it.image) { const im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = it.image; }
+    }
+  }
+
+  function renderDuel(type, restoreFx) {
+    const rk = getRanking(type);
+    const c = K.ensureCurrent(rk);
+    save();
+    document.title = 'Duel · ' + K.LABELS[type];
+    const cert = K.rankingCertainty(rk);
+    const ranks = rankMap(type);
+    let arena;
+    if (!c) {
+      arena = `<div class="noduel"><p>Too few entries for a duel.<br>Bring back removed entries under <a href="#daten">Data</a>.</p></div>`;
+    } else {
+      arena = ticketHTML(type, rk, c.a, 'a', ranks) + ticketHTML(type, rk, c.b, 'b', ranks);
+      if (c.relaxed === 2 && !restoreFx) lastSay = 'All open pairs were skipped. They are back in play now.';
+    }
+    app.innerHTML = `
+      <main class="duel" data-type="${type}">
+        <header class="topbar">
+          <a class="icon-btn" href="#start" aria-label="Home">‹</a>
+          <div class="tb-title">${K.LABELS[type]}<small>Duel ${rk.duels + 1} · ${pct(cert)} % certain</small></div>
+          <a class="text-btn" href="#liste/${type}">Ranking</a>
+        </header>
+        <div class="meter" aria-hidden="true"><i style="width:${pct(cert)}%"></i></div>
+        <div class="arena">${arena}</div>
+        <div class="say" aria-live="polite">${esc(lastSay || 'Tap = wins · Swipe = tears off')}</div>
+        <nav class="actions">
+          <button class="btn" type="button" data-act="undo" ${rk.history.length ? '' : 'disabled'}>Undo</button>
+          <button class="btn" type="button" data-act="skip" ${c ? '' : 'disabled'}>Later</button>
+          <button class="btn btn-red" type="button" data-act="out" ${c ? '' : 'disabled'}>Out</button>
+        </nav>
+      </main>`;
+    lastSay = '';
+    preloadPair(type, rk);
+    app.querySelectorAll('.ticket').forEach(el => bindTicket(el, type));
+    app.querySelector('[data-act=undo]').onclick = () => doUndo(type);
+    app.querySelector('[data-act=skip]').onclick = () => doSkip(type);
+    app.querySelector('[data-act=out]').onclick = e => toggleOut(e.currentTarget);
+    if (restoreFx) playRestore(restoreFx);
+  }
+
+  function bindTicket(el, type) {
+    let pid = null, sx = 0, sy = 0, dx = 0, dragging = false;
+    el.addEventListener('pointerdown', e => {
+      if (busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; dragging = false;
+      try { el.setPointerCapture(pid); } catch (_) { /* egal */ }
+    });
+    el.addEventListener('pointermove', e => {
+      if (e.pointerId !== pid) return;
+      dx = e.clientX - sx;
+      const dy = e.clientY - sy;
+      if (!dragging && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) { dragging = true; el.classList.add('dragging'); }
+      if (dragging) el.style.transform = `translateX(${dx}px) rotate(${dx / 28}deg)`;
+    });
+    const end = e => {
+      if (e.pointerId !== pid) return;
+      pid = null;
+      el.classList.remove('dragging');
+      if (e.type === 'pointercancel') { el.style.transform = ''; return; }
+      if (dragging) {
+        if (Math.abs(dx) > el.offsetWidth * 0.28) swipeLose(type, el, dx);
+        else el.style.transform = '';
+      } else {
+        activate(type, el);
+      }
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('click', e => { if (e.detail === 0) activate(type, el); }); // Tastatur (Enter/Leertaste)
+  }
+
+  function activate(type, el) {
+    if (busy) return;
+    if (outMode) return doOut(type, el);
+    doWin(type, el.dataset.id, null);
+  }
+
+  function swipeLose(type, el, dx) {
+    if (busy) return;
+    const other = app.querySelector(`.ticket:not([data-id="${CSS.escape(el.dataset.id)}"])`);
+    if (!other) return;
+    doWin(type, other.dataset.id, { el, dir: dx > 0 ? 1 : -1 });
+  }
+
+  async function doWin(type, winnerId, swipe) {
+    const rk = state.rankings[type];
+    busy = true;
+    const res = K.decide(rk, winnerId);
+    if (!res) { busy = false; return; }
+    K.ensureCurrent(rk);
+    save();
+    preloadPair(type, rk);
+    buzz(18);
+    const wEl = app.querySelector(`.ticket[data-id="${CSS.escape(res.winnerId)}"]`);
+    const lEl = app.querySelector(`.ticket[data-id="${CSS.escape(res.loserId)}"]`);
+    wEl.classList.add('stamped');
+    if (swipe) {
+      lEl.style.setProperty('--dir', swipe.dir);
+      lEl.style.transform = '';
+      lEl.classList.add('swiped');
+    } else {
+      lEl.style.setProperty('--dir', lEl.dataset.side === 'a' ? -1 : 1);
+      lEl.classList.add('torn');
+    }
+    lastSay = 'Admitted: ' + item(type, res.winnerId).name;
+    await wait(720);
+    busy = false;
+    renderDuel(type);
+  }
+
+  async function doSkip(type) {
+    if (busy) return;
+    const rk = state.rankings[type];
+    busy = true;
+    if (K.skip(rk) == null) { busy = false; return; }
+    K.ensureCurrent(rk);
+    save();
+    app.querySelector('.arena').classList.add('fade-next');
+    lastSay = 'Later: this pair will come back.';
+    await wait(200);
+    busy = false;
+    renderDuel(type);
+  }
+
+  function toggleOut(btn) {
+    if (busy) return;
+    outMode = !outMode;
+    btn.classList.toggle('on', outMode);
+    app.querySelector('.arena').classList.toggle('picking', outMode);
+    app.querySelector('.say').textContent = outMode ? 'Which ticket is out? Tap it.' : 'Tap = wins · Swipe = tears off';
+  }
+
+  async function doOut(type, el) {
+    const rk = state.rankings[type];
+    busy = true;
+    outMode = false;
+    const id = el.dataset.id;
+    K.throwOut(rk, id);
+    K.ensureCurrent(rk);
+    save();
+    el.classList.add('ejected');
+    buzz([10, 40, 10]);
+    lastSay = 'Out: ' + item(type, id).name + ' (restore under Data)';
+    await wait(600);
+    busy = false;
+    renderDuel(type);
+  }
+
+  function doUndo(type) {
+    if (busy) return;
+    const rk = state.rankings[type];
+    const h = K.undo(rk);
+    if (!h) return;
+    save();
+    const names = { duel: 'Duel', skip: 'Later', out: 'Out', restore: 'Restore' };
+    lastSay = 'Undone: ' + names[h.k];
+    renderDuel(type, h.k === 'duel' ? h : null);
+  }
+
+  // stub reattaches, stamp disappears
+  function playRestore(h) {
+    const wEl = app.querySelector(`.ticket[data-id="${CSS.escape(h.w)}"]`);
+    const lEl = app.querySelector(`.ticket[data-id="${CSS.escape(h.l)}"]`);
+    if (!wEl || !lEl) return;
+    lEl.style.setProperty('--dir', lEl.dataset.side === 'a' ? -1 : 1);
+    wEl.classList.add('stamped');
+    lEl.classList.add('torn');
+    const lMain = lEl.querySelector('.t-main');
+    lMain.style.transition = 'none';
+    wEl.querySelector('.stamp').style.transition = 'none';
+    void lEl.offsetWidth;
+    lMain.style.transition = '';
+    wEl.querySelector('.stamp').style.transition = '';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      wEl.classList.remove('stamped');
+      lEl.classList.remove('torn');
+    }));
+  }
+
+  document.addEventListener('keydown', e => {
+    const duel = app.querySelector('.duel');
+    if (!duel || e.altKey || e.ctrlKey || e.metaKey) return;
+    const type = duel.dataset.type;
+    const t = app.querySelectorAll('.ticket');
+    if (e.key === '1' && t[0]) activate(type, t[0]);
+    else if (e.key === '2' && t[1]) activate(type, t[1]);
+    else if (e.key === 'Backspace' || e.key === 'z') doUndo(type);
+    else if (e.key === 's') doSkip(type);
+  });
+
+  /* ---------- Rangliste ---------- */
+  function renderList(type) {
+    document.title = 'Ranking · ' + K.LABELS[type];
+    const rk = state.rankings[type];
+    const tabs = K.TYPES.map(t => `<a href="#liste/${t}" ${t === type ? 'aria-current="page"' : ''}>${K.LABELS[t]}</a>`).join('');
+    let summary, list = '';
+    if (!rk) {
+      summary = `No ranking yet. Until the first duel, entries are ordered by plays. <a href="#duell/${type}">Start now</a>`;
+    } else {
+      const ps = Object.values(rk.players);
+      const sure = ps.filter(K.isSure).length;
+      const outN = Object.keys(rk.out).length;
+      summary = `<b>${pct(K.rankingCertainty(rk))} %</b> certain · <b>${rk.duels}</b> duels · ${sure} of ${ps.length} punched${outN ? ` · <a href="#daten">${outN} out</a>` : ''}`;
+    }
+    const ids = K.sortedIds(state, type);
+    list = ids.map((id, i) => {
+      const it = item(type, id);
+      const p = rk && rk.players[id];
+      const sure = p && K.isSure(p);
+      return `<li class="stub ${sure ? 'is-sure' : 'is-open'}">
+        <span class="s-no">${pad3(i + 1)}</span>
+        <span class="s-thumb">${motif(it, 'thumb')}</span>
+        <span class="s-text"><b>${esc(it.name)}</b><small>${esc(subline(type, it) || it.plays + ' plays')}</small></span>
+        <span class="s-mark">${sure ? 'Punched' : 'Not yet<br>punched'}</span>
+      </li>`;
+    }).join('');
+    app.innerHTML = `
+      <main class="list">
+        <header class="topbar">
+          <a class="icon-btn" href="#start" aria-label="Home">‹</a>
+          <h1>Ranking</h1>
+          <a class="text-btn" href="#duell/${type}">Duel</a>
+        </header>
+        <nav class="tabs">${tabs}</nav>
+        <div class="summary">${summary}</div>
+        <ol class="stubs">${list}</ol>
+      </main>`;
+  }
+
+  /* ---------- Daten ---------- */
+  function renderData() {
+    document.title = 'Data · Concert Ticket';
+    const m = state.meta;
+    const counts = K.TYPES.map(t => `${Object.keys(state.data[t]).length} ${K.LABELS[t]}`).join(' · ');
+    const flags = state.flags || [];
+    const outs = K.TYPES.map(t => {
+      const rk = state.rankings[t];
+      const ids = rk ? Object.keys(rk.out).sort((a, b) => rk.out[b].at - rk.out[a].at) : [];
+      const li = ids.map(id => `<li><span>${esc(item(t, id).name)}</span><button class="btn" type="button" data-restore="${t}|${esc(id)}">Restore</button></li>`).join('');
+      return `<h3 class="sub">${K.LABELS[t]} (${ids.length})</h3>${ids.length ? `<ul class="outlist">${li}</ul>` : ''}`;
+    }).join('');
+    const resets = K.TYPES.filter(t => state.rankings[t])
+      .map(t => `<button class="btn btn-red" type="button" data-reset="${t}">Reset ${K.LABELS[t]}</button>`).join('');
+    let bytes = 0;
+    try { bytes = (localStorage.getItem(STORE) || '').length * 2; } catch (_) { /* egal */ }
+
+    app.innerHTML = `
+      <main class="data">
+        <header class="topbar">
+          <a class="icon-btn" href="#start" aria-label="Home">‹</a>
+          <h1>Data</h1><span></span>
+        </header>
+        ${storageBroken ? `<section class="panel"><h2>Storage unreadable</h2><p>The saved state could not be read and was kept as a backup copy. Import a backup or the export to start over.</p><button class="btn btn-red" type="button" data-unbreak>Start over</button></section>` : ''}
+        <section class="panel">
+          <h2>Import</h2>
+          <p>Takes <code>ranking_export.json</code> from R or an exported backup. New entries join running rankings; duplicates listed in <code>merges</code> are merged.</p>
+          <label class="btn btn-primary">Choose file<input type="file" accept="application/json,.json" data-import></label>
+        </section>
+        <section class="panel">
+          <h2>Dataset</h2>
+          <dl class="kv">
+            <dt>Export</dt><dd>${esc(fmtDate(m && m.generated_at))}</dd>
+            <dt>Period</dt><dd>${esc(fmtDate(m && m.data_from))} – ${esc(fmtDate(m && m.data_until))}</dd>
+            <dt>Imported</dt><dd>${esc(fmtDate(m && m.imported_at))}</dd>
+            <dt>Entries</dt><dd>${esc(counts)}</dd>
+            <dt>Merges</dt><dd>${(state.merges || []).length}</dd>
+            <dt>Storage</dt><dd>${(bytes / 1024).toFixed(0)} KB</dd>
+            <dt>Offline covers</dt><dd data-covers>…</dd>
+          </dl>
+          ${flags.length ? `<h3 class="sub">Open duplicates (${flags.length}) – decide in R</h3><ul class="flags">${flags.map(f => `<li>${esc(f.type)}: ${esc(f.name)}</li>`).join('')}</ul>` : ''}
+        </section>
+        <section class="panel">
+          <h2>Backup</h2>
+          <p>Saves all rankings and data as a file. To load one, use “Choose file” above.</p>
+          <button class="btn" type="button" data-export>Export</button>
+        </section>
+        <section class="panel">
+          <h2>Removed</h2>
+          ${outs}
+        </section>
+        ${resets ? `<section class="panel"><h2>Reset a ranking</h2><p>Deletes all duels of that type. Export a backup first.</p><div class="row">${resets}</div></section>` : ''}
+      </main>`;
+
+    countCovers();
+  }
+
+  async function countCovers() {
+    const el = app.querySelector('[data-covers]');
+    if (!el) return;
+    if (!('caches' in window)) { el.textContent = 'not available'; return; }
+    try {
+      const c = await caches.open('kt-img-v1');
+      const keys = await c.keys();
+      el.textContent = keys.length + ' saved';
+    } catch (_) { el.textContent = 'not available'; }
+  }
+
+  async function importFile(file) {
+    if (!file) return;
+    let obj;
+    try { obj = JSON.parse(await file.text()); }
+    catch (e) { toast('Import failed: the file is not valid JSON.', true); return; }
+    try {
+      if (K.isStateFile(obj)) {
+        if (hasData() && !confirm('Load this backup? The current state in this browser will be replaced.')) return;
+        state = K.importState(obj);
+        storageBroken = false;
+        save();
+        toast('Backup loaded.');
+      } else {
+        if (storageBroken) { state = K.emptyState(); storageBroken = false; }
+        const r = K.importExport(state, obj);
+        save();
+        const added = K.TYPES.map(t => r.added[t]).reduce((a, b) => a + b, 0);
+        const fresh = K.TYPES.map(t => r.newItems[t]).reduce((a, b) => a + b, 0);
+        toast(`Import done: ${fresh} new entries, ${added} added to running rankings, ${r.merged} merged.`);
+      }
+    } catch (e) {
+      toast('Import failed: ' + e.message, true);
+      return;
+    }
+    route();
+  }
+
+  function exportFile() {
+    const blob = new Blob([JSON.stringify(K.exportState(state))], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `concert-ticket-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
+  app.addEventListener('change', e => {
+    if (e.target.matches('[data-import]')) { importFile(e.target.files[0]); e.target.value = ''; }
+  });
+  app.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.matches('[data-export]')) exportFile();
+    else if (t.dataset.restore) {
+      const i = t.dataset.restore.indexOf('|');
+      const type = t.dataset.restore.slice(0, i), id = t.dataset.restore.slice(i + 1);
+      K.restore(state.rankings[type], id);
+      save();
+      toast('Restored: ' + item(type, id).name);
+      renderData();
+    } else if (t.dataset.reset) {
+      const type = t.dataset.reset;
+      if (confirm(`${K.LABELS[type]}: delete all duels and start over? This cannot be undone.`)) {
+        delete state.rankings[type];
+        save();
+        renderData();
+      }
+    } else if (t.matches('[data-unbreak]')) {
+      if (confirm('Start over? The unreadable state stays in this browser as a backup copy.')) {
+        storageBroken = false; state = K.emptyState(); save(); route();
+      }
+    }
+  });
+
+  /* ---------- Offline ---------- */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* ohne Offline weiter */ });
+  }
+
+  window.KTApp = { get state() { return state; }, route, importObject: o => { const r = K.importExport(state, o); save(); route(); return r; } };
+  route();
+})();
+</script></body></html>
