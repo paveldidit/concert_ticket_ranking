@@ -185,4 +185,31 @@ test('Rauswerfen: verbliebener Eintrag bleibt auf seiner Seite, Undo holt altes 
   }
 });
 
+test('Eigener Name überlebt Import, leer setzt zurück, Merge nimmt ihn mit', () => {
+  const s = K.emptyState();
+  K.importExport(s, exp(mk(3)));
+  assert.equal(K.setRename(s, 'tracks', 't1', '  Neuer   Name '), 'Neuer Name');
+  K.importExport(s, exp(mk(3)));
+  assert.equal(s.data.tracks.t1.name, 'Name 1');
+  assert.equal(K.displayName(s, 'tracks', 't1'), 'Neuer Name');
+  assert.equal(K.setRename(s, 'tracks', 't1', ''), 'Name 1');
+  assert.equal(s.renames.tracks.t1, undefined);
+  K.setRename(s, 'tracks', 't2', 'Name 2');
+  assert.equal(s.renames.tracks.t2, undefined); // gleich wie Import-Name: nichts speichern
+  K.setRename(s, 'tracks', 't2', 'Mein Titel');
+  K.importExport(s, exp(mk(3), { merges: [{ type: 'tracks', id: 't2', merge_into: 't0' }] }));
+  assert.equal(K.displayName(s, 'tracks', 't0'), 'Mein Titel');
+  assert.equal(s.renames.tracks.t2, undefined);
+  // alter Speicherstand ohne renames
+  const old = JSON.parse(JSON.stringify(s)); delete old.renames;
+  assert.deepEqual(K.migrate(old).renames, { tracks: {}, albums: {}, artists: {} });
+});
+
+test('Spotify-Link je Typ, keiner bei ungültiger ID', () => {
+  assert.equal(K.spotifyUrl('albums', '4aawyAB9vmqN3uQ7FjRGTy'), 'https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy');
+  assert.equal(K.spotifyUrl('tracks', 'abc'), 'https://open.spotify.com/track/abc');
+  assert.equal(K.spotifyUrl('artists', 'abc'), 'https://open.spotify.com/artist/abc');
+  assert.equal(K.spotifyUrl('albums', 'x/../y'), null);
+});
+
 console.log(`\n${passed} Tests bestanden`);

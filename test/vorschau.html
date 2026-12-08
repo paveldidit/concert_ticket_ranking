@@ -220,6 +220,15 @@ button { font: inherit; color: inherit; }
 .stub.is-open .s-no { border-right-color: #57565a; }
 .stub.is-open .s-text small { color: var(--muted); }
 .stub.is-open .s-mark { color: var(--muted); }
+.stub[data-stub] { cursor: pointer; }
+.s-acts { grid-column: 1 / -1; display: none; gap: 8px; padding-left: 62px; }
+.stub.open .s-acts { display: flex; }
+.s-act {
+  min-height: 40px; padding: 0 14px; display: inline-grid; place-items: center; border-radius: 6px; cursor: pointer;
+  font: 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
+  color: inherit; background: transparent; border: 1.5px solid currentColor;
+}
+.s-act:active { transform: translateY(1px); }
 
 /* ---------- Daten ---------- */
 .data { padding-bottom: 40px; }
@@ -316,13 +325,15 @@ window.__demo={version:1,generated_at:'2026-12-08T08:16:21+0100',data_from:'2019
   const isSure = p => p.rd <= CFG.rdSure;
 
   function emptyState() {
-    return { schema: 1, data: { tracks: {}, albums: {}, artists: {} }, meta: null, merges: [], flags: [], rankings: {} };
+    return { schema: 1, data: { tracks: {}, albums: {}, artists: {} }, meta: null, merges: [], flags: [], rankings: {}, renames: { tracks: {}, albums: {}, artists: {} } };
   }
 
   function migrate(s) {
     if (!s || typeof s !== 'object' || s.schema !== 1) throw new Error('Unknown storage format');
     for (const t of TYPES) { s.data[t] = s.data[t] || {}; }
     s.rankings = s.rankings || {}; s.flags = s.flags || []; s.merges = s.merges || [];
+    s.renames = s.renames || {};
+    for (const t of TYPES) s.renames[t] = s.renames[t] || {};
     return s;
   }
 
@@ -532,6 +543,29 @@ window.__demo={version:1,generated_at:'2026-12-08T08:16:21+0100',data_from:'2019
     return n;
   }
 
+  /* ---------- Eigene Namen (überleben Importe) ---------- */
+  function displayName(state, type, id) {
+    const own = state.renames && state.renames[type] && state.renames[type][id];
+    if (own) return own;
+    const it = state.data[type][id];
+    return it ? it.name : null;
+  }
+
+  // Leerer Name oder der Name aus dem Import setzt auf den Import-Namen zurück.
+  function setRename(state, type, id, name) {
+    state.renames = state.renames || {};
+    const R = state.renames[type] = state.renames[type] || {};
+    const v = String(name == null ? '' : name).replace(/\s+/g, ' ').trim();
+    const orig = state.data[type][id] ? state.data[type][id].name : null;
+    if (!v || v === orig) delete R[id]; else R[id] = v;
+    return displayName(state, type, id);
+  }
+
+  function spotifyUrl(type, id) {
+    const kind = { tracks: 'track', albums: 'album', artists: 'artist' }[type];
+    return kind && /^[A-Za-z0-9]+$/.test(String(id)) ? 'https://open.spotify.com/' + kind + '/' + id : null;
+  }
+
   /* ---------- Import ---------- */
   function isStateFile(x) { return !!(x && x.app === 'konzertticket' && x.kind === 'state'); }
 
@@ -562,6 +596,8 @@ window.__demo={version:1,generated_at:'2026-12-08T08:16:21+0100',data_from:'2019
     const merges = Array.isArray(x.merges) ? x.merges.filter(m => m && TYPES.includes(m.type) && m.id && m.merge_into && m.id !== m.merge_into) : [];
     for (const mg of merges) {
       delete state.data[mg.type][mg.id];
+      const R = state.renames && state.renames[mg.type];
+      if (R && R[mg.id]) { if (!R[mg.merge_into]) R[mg.merge_into] = R[mg.id]; delete R[mg.id]; }
       const rk = state.rankings[mg.type];
       if (rk && renameId(rk, mg.id, mg.merge_into)) rep.merged++;
     }
@@ -591,7 +627,7 @@ window.__demo={version:1,generated_at:'2026-12-08T08:16:21+0100',data_from:'2019
     TYPES, LABELS, SINGULAR, CFG,
     glicko, pairKey, certainty, isSure, emptyState, migrate, newRanking, sortedIds, rankingCertainty,
     pickPair, ensureCurrent, currentValid, decide, skip, throwOut, restore, undo,
-    renameId, addNew, isStateFile, importExport, exportState, importState,
+    renameId, addNew, displayName, setRename, spotifyUrl, isStateFile, importExport, exportState, importState,
   };
   root.KT = KT;
   if (typeof module !== 'undefined' && module.exports) module.exports = KT;
@@ -636,7 +672,12 @@ window.__demo={version:1,generated_at:'2026-12-08T08:16:21+0100',data_from:'2019
   const pct = x => Math.round(x * 100);
   const wait = ms => new Promise(r => setTimeout(r, reduced.matches ? Math.min(ms, 120) : ms));
   const hasData = () => K.TYPES.some(t => Object.keys(state.data[t]).length > 0);
-  const item = (type, id) => state.data[type][id] || { id, name: '(unknown)', plays: 0 };
+  const item = (type, id) => {
+    const it = state.data[type][id];
+    if (!it) return { id, name: '(unknown)', plays: 0 };
+    const name = K.displayName(state, type, id);
+    return name === it.name ? it : Object.assign({}, it, { name });
+  };
   const fmtDate = s => { if (!s) return '–'; const d = new Date(s); return isNaN(d) ? String(s) : d.toLocaleDateString('en-GB'); };
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) { /* nicht verfügbar */ } };
 
@@ -1005,11 +1046,16 @@ window.__demo={version:1,generated_at:'2026-12-08T08:16:21+0100',data_from:'2019
       const it = item(type, id);
       const p = rk && rk.players[id];
       const sure = p && K.isSure(p);
-      return `<li class="stub ${sure ? 'is-sure' : 'is-open'}">
+      const url = K.spotifyUrl(type, id);
+      return `<li class="stub ${sure ? 'is-sure' : 'is-open'}" data-stub>
         <span class="s-no">${pad3(i + 1)}</span>
         <span class="s-thumb">${motif(it, 'thumb')}</span>
         <span class="s-text"><b>${esc(it.name)}</b><small>${esc(subline(type, it) || it.plays + ' plays')}</small></span>
         <span class="s-mark">${sure ? 'Punched' : 'Not yet<br>punched'}</span>
+        <span class="s-acts">
+          ${url ? `<a class="s-act" href="${esc(url)}" target="_blank" rel="noopener">Spotify ↗</a>` : ''}
+          <button class="s-act" type="button" data-rename="${type}|${esc(id)}">Rename</button>
+        </span>
       </li>`;
     }).join('');
     app.innerHTML = `
@@ -1134,10 +1180,26 @@ window.__demo={version:1,generated_at:'2026-12-08T08:16:21+0100',data_from:'2019
   app.addEventListener('change', e => {
     if (e.target.matches('[data-import]')) { importFile(e.target.files[0]); e.target.value = ''; }
   });
+  function renameEntry(btn) {
+    const i = btn.dataset.rename.indexOf('|');
+    const type = btn.dataset.rename.slice(0, i), id = btn.dataset.rename.slice(i + 1);
+    const orig = state.data[type][id] ? state.data[type][id].name : '';
+    const v = prompt(`New name (leave empty for “${orig}”):`, K.displayName(state, type, id) || '');
+    if (v == null) return;
+    const name = K.setRename(state, type, id, v);
+    save();
+    const b = btn.closest('[data-stub]').querySelector('.s-text b');
+    if (b) b.textContent = name;
+    toast(name === orig ? 'Original name restored.' : 'Renamed: ' + name);
+  }
+
   app.addEventListener('click', e => {
+    const stub = e.target.closest('[data-stub]');
+    if (stub && !e.target.closest('.s-acts')) { stub.classList.toggle('open'); return; }
     const t = e.target.closest('button');
     if (!t) return;
-    if (t.matches('[data-export]')) exportFile();
+    if (t.dataset.rename) renameEntry(t);
+    else if (t.matches('[data-export]')) exportFile();
     else if (t.dataset.restore) {
       const i = t.dataset.restore.indexOf('|');
       const type = t.dataset.restore.slice(0, i), id = t.dataset.restore.slice(i + 1);

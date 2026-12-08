@@ -23,6 +23,8 @@ Dann `http://localhost:8000` öffnen. In der Claude-Sandbox ist das Binden eines
 - Import unter **Data → Choose file**: nimmt `ranking_export.json` oder einen exportierten Zwischenstand (`concert-ticket-backup-*.json`).
 - Beim Import des R-Exports: neue Einträge kommen mit Startwertung 1500 und höchster Unsicherheit in laufende Rankings. Rausgeworfene bleiben draußen.
 - `merges`: Wertung, Verlauf und übersprungene Paare wandern von `id` auf `merge_into`. Gibt es beide, bleibt die sicherere Wertung (kleineres rd).
+- Eigene Namen: in der Rangliste einen Eintrag antippen → **Rename**. Gespeichert in `state.renames`, überleben Importe und Backups; leer lassen setzt auf den Import-Namen zurück. Bei `merges` wandert der eigene Name mit, falls das Ziel keinen hat.
+- **Spotify ↗** im selben Menü öffnet `https://open.spotify.com/<track|album|artist>/<id>` (auf Android normalerweise in der Spotify-App).
 - Der Stand liegt in `localStorage` (`konzertticket.v1`), mit echten Daten rund 250 KB.
 - Cover werden beim ersten Anzeigen offline gespeichert, falls i.scdn.co CORS erlaubt (ungeprüft).
 

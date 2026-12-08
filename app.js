@@ -38,7 +38,12 @@
   const pct = x => Math.round(x * 100);
   const wait = ms => new Promise(r => setTimeout(r, reduced.matches ? Math.min(ms, 120) : ms));
   const hasData = () => K.TYPES.some(t => Object.keys(state.data[t]).length > 0);
-  const item = (type, id) => state.data[type][id] || { id, name: '(unknown)', plays: 0 };
+  const item = (type, id) => {
+    const it = state.data[type][id];
+    if (!it) return { id, name: '(unknown)', plays: 0 };
+    const name = K.displayName(state, type, id);
+    return name === it.name ? it : Object.assign({}, it, { name });
+  };
   const fmtDate = s => { if (!s) return '–'; const d = new Date(s); return isNaN(d) ? String(s) : d.toLocaleDateString('en-GB'); };
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) { /* nicht verfügbar */ } };
 
@@ -407,11 +412,16 @@
       const it = item(type, id);
       const p = rk && rk.players[id];
       const sure = p && K.isSure(p);
-      return `<li class="stub ${sure ? 'is-sure' : 'is-open'}">
+      const url = K.spotifyUrl(type, id);
+      return `<li class="stub ${sure ? 'is-sure' : 'is-open'}" data-stub>
         <span class="s-no">${pad3(i + 1)}</span>
         <span class="s-thumb">${motif(it, 'thumb')}</span>
         <span class="s-text"><b>${esc(it.name)}</b><small>${esc(subline(type, it) || it.plays + ' plays')}</small></span>
         <span class="s-mark">${sure ? 'Punched' : 'Not yet<br>punched'}</span>
+        <span class="s-acts">
+          ${url ? `<a class="s-act" href="${esc(url)}" target="_blank" rel="noopener">Spotify ↗</a>` : ''}
+          <button class="s-act" type="button" data-rename="${type}|${esc(id)}">Rename</button>
+        </span>
       </li>`;
     }).join('');
     app.innerHTML = `
@@ -536,10 +546,26 @@
   app.addEventListener('change', e => {
     if (e.target.matches('[data-import]')) { importFile(e.target.files[0]); e.target.value = ''; }
   });
+  function renameEntry(btn) {
+    const i = btn.dataset.rename.indexOf('|');
+    const type = btn.dataset.rename.slice(0, i), id = btn.dataset.rename.slice(i + 1);
+    const orig = state.data[type][id] ? state.data[type][id].name : '';
+    const v = prompt(`New name (leave empty for “${orig}”):`, K.displayName(state, type, id) || '');
+    if (v == null) return;
+    const name = K.setRename(state, type, id, v);
+    save();
+    const b = btn.closest('[data-stub]').querySelector('.s-text b');
+    if (b) b.textContent = name;
+    toast(name === orig ? 'Original name restored.' : 'Renamed: ' + name);
+  }
+
   app.addEventListener('click', e => {
+    const stub = e.target.closest('[data-stub]');
+    if (stub && !e.target.closest('.s-acts')) { stub.classList.toggle('open'); return; }
     const t = e.target.closest('button');
     if (!t) return;
-    if (t.matches('[data-export]')) exportFile();
+    if (t.dataset.rename) renameEntry(t);
+    else if (t.matches('[data-export]')) exportFile();
     else if (t.dataset.restore) {
       const i = t.dataset.restore.indexOf('|');
       const type = t.dataset.restore.slice(0, i), id = t.dataset.restore.slice(i + 1);

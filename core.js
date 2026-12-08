@@ -60,13 +60,15 @@
   const isSure = p => p.rd <= CFG.rdSure;
 
   function emptyState() {
-    return { schema: 1, data: { tracks: {}, albums: {}, artists: {} }, meta: null, merges: [], flags: [], rankings: {} };
+    return { schema: 1, data: { tracks: {}, albums: {}, artists: {} }, meta: null, merges: [], flags: [], rankings: {}, renames: { tracks: {}, albums: {}, artists: {} } };
   }
 
   function migrate(s) {
     if (!s || typeof s !== 'object' || s.schema !== 1) throw new Error('Unknown storage format');
     for (const t of TYPES) { s.data[t] = s.data[t] || {}; }
     s.rankings = s.rankings || {}; s.flags = s.flags || []; s.merges = s.merges || [];
+    s.renames = s.renames || {};
+    for (const t of TYPES) s.renames[t] = s.renames[t] || {};
     return s;
   }
 
@@ -276,6 +278,29 @@
     return n;
   }
 
+  /* ---------- Eigene Namen (überleben Importe) ---------- */
+  function displayName(state, type, id) {
+    const own = state.renames && state.renames[type] && state.renames[type][id];
+    if (own) return own;
+    const it = state.data[type][id];
+    return it ? it.name : null;
+  }
+
+  // Leerer Name oder der Name aus dem Import setzt auf den Import-Namen zurück.
+  function setRename(state, type, id, name) {
+    state.renames = state.renames || {};
+    const R = state.renames[type] = state.renames[type] || {};
+    const v = String(name == null ? '' : name).replace(/\s+/g, ' ').trim();
+    const orig = state.data[type][id] ? state.data[type][id].name : null;
+    if (!v || v === orig) delete R[id]; else R[id] = v;
+    return displayName(state, type, id);
+  }
+
+  function spotifyUrl(type, id) {
+    const kind = { tracks: 'track', albums: 'album', artists: 'artist' }[type];
+    return kind && /^[A-Za-z0-9]+$/.test(String(id)) ? 'https://open.spotify.com/' + kind + '/' + id : null;
+  }
+
   /* ---------- Import ---------- */
   function isStateFile(x) { return !!(x && x.app === 'konzertticket' && x.kind === 'state'); }
 
@@ -306,6 +331,8 @@
     const merges = Array.isArray(x.merges) ? x.merges.filter(m => m && TYPES.includes(m.type) && m.id && m.merge_into && m.id !== m.merge_into) : [];
     for (const mg of merges) {
       delete state.data[mg.type][mg.id];
+      const R = state.renames && state.renames[mg.type];
+      if (R && R[mg.id]) { if (!R[mg.merge_into]) R[mg.merge_into] = R[mg.id]; delete R[mg.id]; }
       const rk = state.rankings[mg.type];
       if (rk && renameId(rk, mg.id, mg.merge_into)) rep.merged++;
     }
@@ -335,7 +362,7 @@
     TYPES, LABELS, SINGULAR, CFG,
     glicko, pairKey, certainty, isSure, emptyState, migrate, newRanking, sortedIds, rankingCertainty,
     pickPair, ensureCurrent, currentValid, decide, skip, throwOut, restore, undo,
-    renameId, addNew, isStateFile, importExport, exportState, importState,
+    renameId, addNew, displayName, setRename, spotifyUrl, isStateFile, importExport, exportState, importState,
   };
   root.KT = KT;
   if (typeof module !== 'undefined' && module.exports) module.exports = KT;

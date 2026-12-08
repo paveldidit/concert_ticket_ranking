@@ -220,6 +220,15 @@ button { font: inherit; color: inherit; }
 .stub.is-open .s-no { border-right-color: #57565a; }
 .stub.is-open .s-text small { color: var(--muted); }
 .stub.is-open .s-mark { color: var(--muted); }
+.stub[data-stub] { cursor: pointer; }
+.s-acts { grid-column: 1 / -1; display: none; gap: 8px; padding-left: 62px; }
+.stub.open .s-acts { display: flex; }
+.s-act {
+  min-height: 40px; padding: 0 14px; display: inline-grid; place-items: center; border-radius: 6px; cursor: pointer;
+  font: 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
+  color: inherit; background: transparent; border: 1.5px solid currentColor;
+}
+.s-act:active { transform: translateY(1px); }
 
 /* ---------- Daten ---------- */
 .data { padding-bottom: 40px; }
