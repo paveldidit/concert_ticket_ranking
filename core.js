@@ -107,23 +107,26 @@
 
   // Bevorzugt unsichere Einträge (A) gegen nahe, ebenfalls unsichere Gegner (B).
   // relaxed: 0 normal, 1 kürzlich gezeigte Paare erlaubt, 2 übersprungene Paare erlaubt.
-  function pickPair(rk, rand) {
+  // keep = { id, side }: dieser Eintrag bleibt auf seiner Seite, gesucht wird nur ein Gegner.
+  function pickPair(rk, rand, keep) {
     rand = rand || Math.random;
     const ids = Object.keys(rk.players);
     if (ids.length < 2) return null;
+    if (keep && !rk.players[keep.id]) keep = null;
     const P = rk.players, recent = new Set(rk.recent);
     const skippedNow = k => rk.skipped[k] != null && rk.duels - rk.skipped[k] < CFG.skipCooldown;
     const passes = [k => !recent.has(k) && !skippedNow(k), k => !skippedNow(k), () => true];
     for (let level = 0; level < passes.length; level++) {
       const ok = passes[level];
       for (let attempt = 0; attempt < 16; attempt++) {
-        const a = weightedPick(ids, id => P[id].rd * P[id].rd, rand);
+        const a = keep ? keep.id : weightedPick(ids, id => P[id].rd * P[id].rd, rand);
         const pa = P[a];
         const b = weightedPick(ids, id => {
           if (id === a || !ok(pairKey(a, id))) return 0;
           const pb = P[id], d = pa.r - pb.r, s2 = pa.rd * pa.rd + pb.rd * pb.rd + 2500;
           return Math.max(1e-12, Math.exp(-d * d / (2 * s2)) * (pb.rd / CFG.rd0 + 0.15));
         }, rand);
+        if (b && keep) return keep.side === 'a' ? { a, b, relaxed: level } : { a: b, b: a, relaxed: level };
         if (b) return rand() < 0.5 ? { a, b, relaxed: level } : { a: b, b: a, relaxed: level };
       }
     }
@@ -182,12 +185,17 @@
     return key;
   }
 
-  function throwOut(rk, id) {
+  // Der verbliebene Eintrag des Paars bleibt auf seiner Seite und bekommt einen neuen Gegner.
+  function throwOut(rk, id, rand) {
     if (!rk.players[id]) return null;
     pushHistory(rk, { k: 'out', pair: pairOf(rk.current), id });
     rk.out[id] = { ...rk.players[id], at: Date.now() };
     delete rk.players[id];
-    if (rk.current && (rk.current.a === id || rk.current.b === id)) rk.current = null;
+    const c = rk.current;
+    if (c && (c.a === id || c.b === id)) {
+      const keep = c.a === id ? { id: c.b, side: 'b' } : { id: c.a, side: 'a' };
+      rk.current = pickPair(rk, rand, keep);
+    }
     return id;
   }
 

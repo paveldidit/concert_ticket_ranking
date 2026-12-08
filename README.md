@@ -38,6 +38,7 @@ Dann `http://localhost:8000` öffnen. In der Claude-Sandbox ist das Binden eines
 
 - Start: r 1500, rd 350, Volatilität 0,06, tau 0,5.
 - „Punched“ (sicher) ab rd ≤ 100. Sicherheit in % = Mittel über (350 − rd) / 250.
+- Rauswerfen (Out): nur das gewählte Ticket geht; das andere bleibt auf seiner Seite und bekommt einen neuen Gegner.
 - Übersprungene Paare ruhen 25 Duelle. Rückgängig reicht 500 Schritte zurück.
 
 ## Nach Änderungen

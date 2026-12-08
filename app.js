@@ -11,6 +11,7 @@
   let state = load();
   let busy = false;
   let outMode = false;
+  let arriveSide = '';
   let lastSay = '';
 
   /* ---------- Speicher ---------- */
@@ -225,6 +226,7 @@
     app.querySelector('[data-act=skip]').onclick = () => doSkip(type);
     app.querySelector('[data-act=out]').onclick = e => toggleOut(e.currentTarget);
     if (restoreFx) playRestore(restoreFx);
+    if (arriveSide) { const n = app.querySelector(`.ticket[data-side="${arriveSide}"]`); if (n) n.classList.add('arrive'); arriveSide = ''; }
   }
 
   function bindTicket(el, type) {
@@ -326,6 +328,7 @@
     const id = el.dataset.id;
     K.throwOut(rk, id);
     K.ensureCurrent(rk);
+    arriveSide = el.dataset.side; // nur dort erscheint der neue Gegner
     save();
     el.classList.add('ejected');
     buzz([10, 40, 10]);

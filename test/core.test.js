@@ -165,4 +165,24 @@ if (fs.existsSync(real)) {
   });
 }
 
+test('Rauswerfen: verbliebener Eintrag bleibt auf seiner Seite, Undo holt altes Paar', () => {
+  const s = K.emptyState();
+  K.importExport(s, exp(mk(12)));
+  const rk = K.newRanking(s, 'tracks');
+  for (let i = 0; i < 50; i++) {
+    const c = K.ensureCurrent(rk, rand);
+    const goSide = rand() < 0.5 ? 'a' : 'b', stay = goSide === 'a' ? 'b' : 'a';
+    const old = { a: c.a, b: c.b };
+    K.throwOut(rk, c[goSide], rand);
+    const n = rk.current;
+    assert.ok(n, 'neues Paar vorhanden');
+    assert.equal(n[stay], old[stay]);
+    assert.notEqual(n[goSide], old[goSide]);
+    assert.ok(rk.players[n.a] && rk.players[n.b] && n.a !== n.b);
+    K.undo(rk);
+    assert.deepEqual(rk.current, old);
+    K.decide(rk, c.a);
+  }
+});
+
 console.log(`\n${passed} Tests bestanden`);

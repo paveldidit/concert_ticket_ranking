@@ -190,6 +190,8 @@ button { font: inherit; color: inherit; }
 .ticket.ejected .out-mark { opacity: .95; transform: translate(-50%, -50%) rotate(-13deg) scale(1); }
 .ticket.ejected { transition: opacity .2s ease .06s; opacity: 0; }
 .fade-next .ticket { transition: opacity .1s; opacity: 0; }
+.ticket.arrive { animation: arrive .16s ease-out; }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
 .noduel { display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); }
 
 /* ---------- Rangliste ---------- */
